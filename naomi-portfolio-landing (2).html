@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>naomi laureece.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#ffffff;
+  --ink:#111110;
+  --mid:#6b6b68;
+  --faint:#e8e6e1;
+  --faint2:#f4f3f0;
+  --line:rgba(17,17,16,0.1);
+  --mono:'Space Mono',monospace;
+  --sans:'Inter',sans-serif;
+}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:13px;line-height:1.6;overflow-x:hidden;cursor:none;}
+
+/* cursor */
+#cur{position:fixed;width:7px;height:7px;background:var(--ink);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:opacity .2s;}
+#cur-r{position:fixed;width:32px;height:32px;border:1px solid var(--ink);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);opacity:.25;transition:width .3s,height .3s,opacity .3s;}
+body:not(:hover) #cur{opacity:0;}
+
+/* nav */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;justify-content:space-between;align-items:center;
+  padding:1.1rem 2rem;
+  border-bottom:1px solid var(--line);
+  background:rgba(255,255,255,0.92);
+  backdrop-filter:blur(12px);
+}
+.nav-logo{font-family:var(--mono);font-size:11px;letter-spacing:.05em;color:var(--ink);text-decoration:none;opacity:0;animation:fd .5s ease .1s forwards;}
+.nav-links{display:flex;gap:2.2rem;list-style:none;}
+.nav-links a{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--mid);text-decoration:none;transition:color .2s;opacity:0;animation:fd .5s ease forwards;}
+.nav-links li:nth-child(1) a{animation-delay:.15s;}
+.nav-links li:nth-child(2) a{animation-delay:.22s;}
+.nav-links li:nth-child(3) a{animation-delay:.29s;}
+.nav-links li:nth-child(4) a{animation-delay:.36s;}
+.nav-links a:hover{color:var(--ink);}
+
+/* hero */
+.hero{
+  padding:8.5rem 2rem 0;
+  min-height:100svh;
+  display:grid;
+  grid-template-rows:1fr auto;
+}
+.hero-inner{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:4rem;
+  align-items:end;
+  padding-bottom:3rem;
+}
+.hero-kicker{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mid);margin-bottom:1.1rem;opacity:0;animation:fu .6s ease .25s forwards;}
+.hero-name{
+  font-family:var(--mono);
+  font-size:clamp(2.8rem,6vw,5.5rem);
+  font-weight:700;
+  line-height:1.0;
+  letter-spacing:-.02em;
+  color:var(--ink);
+  opacity:0;transform:translateY(30px);
+  animation:su .8s cubic-bezier(.16,1,.3,1) .15s forwards;
+}
+.hero-right{
+  display:flex;flex-direction:column;gap:1.6rem;justify-content:flex-end;
+  padding-bottom:.2rem;
+  opacity:0;animation:fd .7s ease .55s forwards;
+}
+.hero-bio{font-size:13px;line-height:1.75;color:var(--mid);max-width:38ch;}
+.hero-tags{display:flex;flex-wrap:wrap;gap:.35rem;}
+.hero-tag{font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--faint);color:var(--mid);padding:.22rem .55rem;border-radius:2px;}
+
+/* marquee */
+.marquee{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.6rem 0;overflow:hidden;}
+.marquee-track{display:flex;white-space:nowrap;animation:msc 22s linear infinite;}
+.m-item{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mid);padding:0 1.8rem;flex-shrink:0;}
+.m-item.dot{color:var(--faint);padding:0 .4rem;}
+@keyframes msc{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* work section */
+.work{padding:5rem 2rem;}
+.sec-head{
+  display:grid;grid-template-columns:1fr 1fr;
+  border-top:1px solid var(--line);
+  padding:.7rem 0;
+  margin-bottom:0;
+}
+.sec-label{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mid);}
+
+/* cards grid */
+.cards{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  border-left:1px solid var(--line);
+  border-top:1px solid var(--line);
+}
+
+/* each card */
+.card{
+  border-right:1px solid var(--line);
+  border-bottom:1px solid var(--line);
+  text-decoration:none;color:inherit;
+  display:flex;flex-direction:column;
+  position:relative;
+  overflow:hidden;
+  opacity:0;transform:translateY(16px);
+  transition:opacity .5s ease,transform .5s ease;
+}
+.card.visible{opacity:1;transform:translateY(0);}
+.card.wide{grid-column:1/-1;}
+
+/* image area with dither on hover */
+.card-img{
+  width:100%;
+  aspect-ratio:16/9;
+  position:relative;
+  overflow:hidden;
+  background:var(--faint2);
+}
+.card.wide .card-img{aspect-ratio:21/9;}
+
+/* dither canvas layer */
+.card-img canvas{
+  position:absolute;inset:0;
+  width:100%;height:100%;
+  opacity:0;
+  transition:opacity .45s ease;
+  image-rendering:pixelated;
+}
+.card:hover .card-img canvas{opacity:1;}
+
+/* placeholder shapes when no real image */
+.card-img .ph{
+  position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+}
+
+/* card body */
+.card-body{padding:1.4rem 1.5rem 1.6rem;}
+.card-date{font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--mid);margin-bottom:.6rem;}
+.card-title{font-family:var(--mono);font-size:15px;font-weight:700;line-height:1.35;letter-spacing:-.01em;color:var(--ink);margin-bottom:.65rem;}
+.card-desc{font-size:12px;line-height:1.65;color:var(--mid);max-width:44ch;}
+.card-foot{margin-top:1.2rem;display:flex;justify-content:space-between;align-items:flex-end;}
+.card-author{font-family:var(--mono);font-size:10px;color:var(--mid);}
+.card-arrow{
+  width:36px;height:36px;
+  border:1px solid var(--line);
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;color:var(--mid);
+  transition:transform .25s,border-color .25s,color .25s;
+  flex-shrink:0;
+}
+.card:hover .card-arrow{transform:rotate(-45deg) scale(1.05);border-color:var(--ink);color:var(--ink);}
+
+/* hover background colors — each card gets unique bg color on hover */
+.card-img.bg-sky    {transition:background .35s ease;}
+.card-img.bg-lime   {transition:background .35s ease;}
+.card-img.bg-rust   {transition:background .35s ease;}
+.card-img.bg-slate  {transition:background .35s ease;}
+.card-img.bg-peach  {transition:background .35s ease;}
+.card:hover .card-img.bg-sky   {background:#a8d5e2;}
+.card:hover .card-img.bg-lime  {background:#c5dda4;}
+.card:hover .card-img.bg-rust  {background:#d4a99a;}
+.card:hover .card-img.bg-slate {background:#b3bfcc;}
+.card:hover .card-img.bg-peach {background:#e8d5b0;}
+
+/* cta */
+.cta{
+  border-top:1px solid var(--line);
+  padding:5rem 2rem 4rem;
+  display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:end;
+}
+.cta-heading{font-family:var(--mono);font-size:clamp(1.8rem,4vw,3.8rem);font-weight:700;line-height:1.0;letter-spacing:-.02em;color:var(--ink);}
+.cta-right{display:flex;flex-direction:column;gap:1.4rem;padding-bottom:.2rem;}
+.cta-sub{font-size:12px;line-height:1.7;color:var(--mid);max-width:36ch;}
+.cta-links{display:flex;flex-direction:column;gap:.7rem;}
+.cta-link{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:.6rem;transition:gap .2s,color .2s;}
+.cta-link::after{content:'→';}
+.cta-link:hover{gap:1rem;color:var(--mid);}
+
+footer{
+  border-top:1px solid var(--line);
+  padding:1rem 2rem;
+  display:flex;justify-content:space-between;align-items:center;
+}
+footer span{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mid);}
+
+@keyframes fu{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fd{from{opacity:0}to{opacity:1}}
+@keyframes su{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+
+@media(max-width:700px){
+  nav{padding:.9rem 1.2rem;}
+  .nav-links{display:none;}
+  .hero{padding:6.5rem 1.2rem 0;}
+  .hero-inner{grid-template-columns:1fr;gap:2rem;padding-bottom:2rem;}
+  .cards{grid-template-columns:1fr;}
+  .card.wide{grid-column:1;}
+  .work{padding:3rem 1.2rem;}
+  .cta{padding:3rem 1.2rem;grid-template-columns:1fr;}
+  footer{padding:.9rem 1.2rem;}
+  .sec-head{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur-r"></div>
+
+<nav>
+  <a class="nav-logo" href="#">naomi laureece.</a>
+  <ul class="nav-links">
+    <li><a href="#work">Projects</a></li>
+    <li><a href="#">Etc</a></li>
+    <li><a href="#">About</a></li>
+    <li><a href="#" target="_blank">Résumé ↗</a></li>
+  </ul>
+</nav>
+
+<section class="hero">
+  <div class="hero-inner">
+    <div>
+      <p class="hero-kicker">UX + Product Designer &nbsp;/&nbsp; Toronto</p>
+      <h1 class="hero-name">naomi<br/>laureece.</h1>
+    </div>
+    <div class="hero-right">
+      <p class="hero-bio">A UX designer rooted in curiosity and thoughtfulness, who loves creating meaningful experiences — she might also have a slight obsession with fonts.</p>
+      <div class="hero-tags">
+        <span class="hero-tag">Figma</span>
+        <span class="hero-tag">User Research</span>
+        <span class="hero-tag">Systems</span>
+        <span class="hero-tag">Typography</span>
+        <span class="hero-tag">Prototyping</span>
+      </div>
+    </div>
+  </div>
+  <div class="marquee">
+    <div class="marquee-track">
+      <span class="m-item">UX Design</span><span class="m-item dot">·</span>
+      <span class="m-item">Product Thinking</span><span class="m-item dot">·</span>
+      <span class="m-item">User Research</span><span class="m-item dot">·</span>
+      <span class="m-item">Visual Design</span><span class="m-item dot">·</span>
+      <span class="m-item">Typography</span><span class="m-item dot">·</span>
+      <span class="m-item">Toronto</span><span class="m-item dot">·</span>
+      <span class="m-item">UWaterloo</span><span class="m-item dot">·</span>
+      <span class="m-item">UX Design</span><span class="m-item dot">·</span>
+      <span class="m-item">Product Thinking</span><span class="m-item dot">·</span>
+      <span class="m-item">User Research</span><span class="m-item dot">·</span>
+      <span class="m-item">Visual Design</span><span class="m-item dot">·</span>
+      <span class="m-item">Typography</span><span class="m-item dot">·</span>
+      <span class="m-item">Toronto</span><span class="m-item dot">·</span>
+      <span class="m-item">UWaterloo</span><span class="m-item dot">·</span>
+    </div>
+  </div>
+</section>
+
+<section class="work" id="work">
+  <div class="sec-head">
+    <span class="sec-label">Featured Work</span>
+    <span class="sec-label" style="text-align:right;">05 Projects</span>
+  </div>
+
+  <div class="cards">
+
+    <!-- Card 1: wide -->
+    <a class="card wide" href="#" target="_blank" data-color="sky">
+      <div class="card-img bg-sky">
+        <canvas data-bg="sky"></canvas>
+        <div class="ph" id="ph0"></div>
+      </div>
+      <div class="card-body">
+        <p class="card-date">Ongoing Internship &nbsp;·&nbsp; NDA</p>
+        <h2 class="card-title">Immigration and Refugee<br/>Board of Canada — Internal Tools</h2>
+        <p class="card-desc">Refining tools for 2,000+ staff with an estimated 75% increase in efficiency.</p>
+        <div class="card-foot">
+          <span class="card-author">IRB Canada</span>
+          <div class="card-arrow">↗</div>
+        </div>
+      </div>
+    </a>
+
+    <!-- Card 2 -->
+    <a class="card" href="#" target="_blank" data-color="lime">
+      <div class="card-img bg-lime">
+        <canvas data-bg="lime"></canvas>
+        <div class="ph" id="ph1"></div>
+      </div>
+      <div class="card-body">
+        <p class="card-date">Mobile App &nbsp;·&nbsp; Term Project</p>
+        <h2 class="card-title">RoomEase</h2>
+        <p class="card-desc">Helping post-secondary students navigate off-campus housing with ease.</p>
+        <div class="card-foot">
+          <span class="card-author">UX Design</span>
+          <div class="card-arrow">↗</div>
+        </div>
+      </div>
+    </a>
+
+    <!-- Card 3 -->
+    <a class="card" href="#" target="_blank" data-color="rust">
+      <div class="card-img bg-rust">
+        <canvas data-bg="rust"></canvas>
+        <div class="ph" id="ph2"></div>
+      </div>
+      <div class="card-body">
+        <p class="card-date">Website &nbsp;·&nbsp; Term Project</p>
+        <h2 class="card-title">York Montessori School</h2>
+        <p class="card-desc">Making Montessori feel approachable and reassuring for today's parents.</p>
+        <div class="card-foot">
+          <span class="card-author">Web Design</span>
+          <div class="card-arrow">↗</div>
+        </div>
+      </div>
+    </a>
+
+    <!-- Card 4 -->
+    <a class="card" href="#" target="_blank" data-color="slate">
+      <div class="card-img bg-slate">
+        <canvas data-bg="slate"></canvas>
+        <div class="ph" id="ph3"></div>
+      </div>
+      <div class="card-body">
+        <p class="card-date">Brand Design</p>
+        <h2 class="card-title">Activia Rebrand</h2>
+        <p class="card-desc">Making gut health cool again — a rebrand for Gen Z and Millennials.</p>
+        <div class="card-foot">
+          <span class="card-author">Brand Design</span>
+          <div class="card-arrow">↗</div>
+        </div>
+      </div>
+    </a>
+
+    <!-- Card 5 -->
+    <a class="card" href="#" target="_blank" data-color="peach">
+      <div class="card-img bg-peach">
+        <canvas data-bg="peach"></canvas>
+        <div class="ph" id="ph4"></div>
+      </div>
+      <div class="card-body">
+        <p class="card-date">Mobile App &nbsp;·&nbsp; Personal Project</p>
+        <h2 class="card-title">A Better BMO</h2>
+        <p class="card-desc">A modern, streamlined redesign of BMO's mobile banking experience.</p>
+        <div class="card-foot">
+          <span class="card-author">Mobile App</span>
+          <div class="card-arrow">↗</div>
+        </div>
+      </div>
+    </a>
+
+  </div>
+</section>
+
+<div class="cta">
+  <h2 class="cta-heading">let's build<br/>something<br/>meaningful.</h2>
+  <div class="cta-right">
+    <p class="cta-sub">Open to full-time UX roles and freelance collaborations. Rooted in curiosity / UWaterloo.</p>
+    <div class="cta-links">
+      <a class="cta-link" href="mailto:hello@naomilaureece.ca">hello@naomilaureece.ca</a>
+      <a class="cta-link" href="#" target="_blank">LinkedIn</a>
+      <a class="cta-link" href="#" target="_blank">Résumé</a>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <span>Naomi Laureece © 2025</span>
+  <span>UX + Product Designer</span>
+</footer>
+
+<script>
+/* ── cursor ── */
+const cur=document.getElementById('cur'),curR=document.getElementById('cur-r');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});
+(function loop(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;curR.style.left=rx+'px';curR.style.top=ry+'px';requestAnimationFrame(loop);})();
+document.querySelectorAll('a,button').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{curR.style.width='52px';curR.style.height='52px';curR.style.opacity='.18';});
+  el.addEventListener('mouseleave',()=>{curR.style.width='32px';curR.style.height='32px';curR.style.opacity='.25';});
+});
+
+/* ── scroll reveal ── */
+const io=new IntersectionObserver(entries=>{
+  entries.forEach((e,i)=>{if(e.isIntersecting){setTimeout(()=>e.target.classList.add('visible'),i*80);io.unobserve(e.target);}});
+},{threshold:.06});
+document.querySelectorAll('.card').forEach(el=>io.observe(el));
+
+/* ── dither canvas on hover ── */
+const PALETTE={
+  sky:  {fg:[139,40,32],   bg:[168,213,226]},  // dark red on sky blue — like the reference image
+  lime: {fg:[30,80,50],    bg:[197,221,164]},   // dark green on lime
+  rust: {fg:[90,40,30],    bg:[212,169,154]},   // deep rust on peach-rust
+  slate:{fg:[30,50,70],    bg:[179,191,204]},   // navy on slate
+  peach:{fg:[100,60,20],   bg:[232,213,176]},   // brown on peach
+};
+
+function hexToRgb(h){const r=parseInt(h.slice(1,3),16),g=parseInt(h.slice(3,5),16),b=parseInt(h.slice(5,7),16);return[r,g,b];}
+
+function makeDitherCanvas(canvas, colorKey){
+  const pal = PALETTE[colorKey] || PALETTE.sky;
+  const W=120, H=68;
+  canvas.width=W; canvas.height=H;
+  const ctx=canvas.getContext('2d');
+  const img=ctx.createImageData(W,H);
+  const d=img.data;
+
+  // Generate grayscale noise field
+  const gray=new Float32Array(W*H);
+  // Simple plasma/organic noise
+  for(let y=0;y<H;y++){for(let x=0;x<W;x++){
+    const v=
+      Math.sin(x*0.18+y*0.11)*0.25+
+      Math.sin(x*0.07-y*0.21)*0.25+
+      Math.sin((x+y)*0.09)*0.2+
+      Math.sin(Math.sqrt((x-W*.3)**2+(y-H*.4)**2)*0.12)*0.15+
+      (Math.random()-.5)*0.15;
+    gray[y*W+x]=Math.max(0,Math.min(1,(v+1)/2));
+  }}
+
+  // Floyd-Steinberg dither
+  const err=new Float32Array(W*H);
+  for(let i=0;i<gray.length;i++)err[i]=gray[i];
+
+  for(let y=0;y<H;y++){for(let x=0;x<W;x++){
+    const idx=y*W+x;
+    const old=err[idx];
+    const nw=old>.5?1:0;
+    err[idx]=nw;
+    const e=old-nw;
+    if(x+1<W)     err[idx+1]   +=e*7/16;
+    if(x-1>=0&&y+1<H) err[idx+W-1]+=e*3/16;
+    if(y+1<H)     err[idx+W]   +=e*5/16;
+    if(x+1<W&&y+1<H)  err[idx+W+1]+=e*1/16;
+  }}
+
+  for(let i=0;i<W*H;i++){
+    const c=err[i]>0.5?pal.bg:pal.fg;
+    d[i*4]=c[0];d[i*4+1]=c[1];d[i*4+2]=c[2];d[i*4+3]=255;
+  }
+  ctx.putImageData(img,0,0);
+  // Scale up — keep pixelated
+  canvas.style.imageRendering='pixelated';
+}
+
+document.querySelectorAll('.card').forEach(card=>{
+  const colorKey=card.dataset.color||'sky';
+  const canvas=card.querySelector('canvas');
+  let rendered=false;
+  card.addEventListener('mouseenter',()=>{
+    if(!rendered){makeDitherCanvas(canvas,colorKey);rendered=true;}
+  });
+});
+
+/* ── placeholder shapes ── */
+const shapes=[
+  // IRB — minimal grid dots
+  (ctx,w,h)=>{
+    ctx.fillStyle='rgba(0,0,0,0.06)';
+    for(let x=20;x<w-20;x+=22)for(let y=20;y<h-20;y+=22){ctx.beginPath();ctx.arc(x,y,2,0,Math.PI*2);ctx.fill();}
+    ctx.strokeStyle='rgba(0,0,0,0.08)';ctx.lineWidth=1;
+    ctx.strokeRect(w*.2,h*.15,w*.6,h*.7);
+    ctx.strokeRect(w*.2,h*.15,w*.6,h*.35);
+  },
+  // RoomEase — simple house icon area
+  (ctx,w,h)=>{
+    ctx.strokeStyle='rgba(0,0,0,0.1)';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(w*.5,h*.2);ctx.lineTo(w*.75,h*.45);ctx.lineTo(w*.25,h*.45);ctx.closePath();ctx.stroke();
+    ctx.strokeRect(w*.33,h*.45,w*.34,h*.35);
+    ctx.strokeRect(w*.43,h*.58,w*.14,h*.22);
+  },
+  // YMS — letterforms
+  (ctx,w,h)=>{
+    ctx.font=`bold ${h*.38}px monospace`;ctx.fillStyle='rgba(0,0,0,0.07)';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText('YMS',w/2,h/2);
+  },
+  // Activia — circle
+  (ctx,w,h)=>{
+    ctx.strokeStyle='rgba(0,0,0,0.1)';ctx.lineWidth=1;
+    ctx.beginPath();ctx.arc(w/2,h/2,Math.min(w,h)*.28,0,Math.PI*2);ctx.stroke();
+    ctx.beginPath();ctx.arc(w/2,h/2,Math.min(w,h)*.14,0,Math.PI*2);ctx.fill();
+  },
+  // BMO — lines
+  (ctx,w,h)=>{
+    ctx.strokeStyle='rgba(0,0,0,0.08)';ctx.lineWidth=1;
+    for(let i=0;i<5;i++){ctx.beginPath();ctx.moveTo(w*.15,h*(.3+i*.1));ctx.lineTo(w*(.45+Math.random()*.3),h*(.3+i*.1));ctx.stroke();}
+  },
+];
+
+document.querySelectorAll('.ph').forEach((ph,i)=>{
+  const canvas=document.createElement('canvas');
+  canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;';
+  ph.appendChild(canvas);
+  function draw(){
+    const W=canvas.offsetWidth||400,H=canvas.offsetHeight||220;
+    canvas.width=W;canvas.height=H;
+    const ctx=canvas.getContext('2d');
+    if(shapes[i])shapes[i](ctx,W,H);
+  }
+  requestAnimationFrame(draw);
+  window.addEventListener('resize',draw);
+});
+</script>
+</body>
+</html>
